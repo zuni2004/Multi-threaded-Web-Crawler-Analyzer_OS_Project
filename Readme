@@ -1,0 +1,47 @@
+# 🧠 Multi-threaded Web Text Analyzer
+
+## 📖 Description
+
+This project is a **multi-threaded web text analyzer written in C**, designed to fetch, process, and analyze textual data from a list of URLs. It utilizes **POSIX threads (pthreads)** for concurrent text processing and **libcurl** for HTTP requests. The program evaluates web page content and produces statistics related to the text structure and word usage, including:
+
+- Total number of sentences
+- Total number of unique words
+- Top 10 most frequent words
+
+It also includes a **Python profiling script** for performance analysis, showing how different thread counts and chunk sizes affect execution time.
+
+---
+
+## 📊 Returned Statistics
+
+The program analyzes each webpage's content and reports:
+
+1. **Sentence Count**  
+   Counts the number of sentences based on punctuation markers (., !, ?), using multiple threads to split the workload.
+
+2. **Unique Word Count**  
+   Counts how many distinct words appear in the document (case-insensitive and cleaned of non-alphanumeric characters).
+
+3. **Top 10 Most Frequent Words**  
+   Lists the 10 most frequently occurring words, sorted in descending order of frequency.
+
+These statistics are printed to the console and logged into a CSV file (`stats_log.csv`).
+
+---
+
+## 🧩 Dependencies
+
+### C Libraries
+- **libcurl** – For downloading web page content over HTTP.
+- **pthread** – For multithreaded sentence and word processing.
+- **Standard C Libraries** – `stdio.h`, `stdlib.h`, `string.h`, `ctype.h`, `time.h`.
+
+### Python Libraries (for optional profiling visualization)
+- `pandas`
+- `seaborn`
+- `matplotlib`
+
+You can install Python libraries using:
+
+```bash
+pip install pandas seaborn matplotlib

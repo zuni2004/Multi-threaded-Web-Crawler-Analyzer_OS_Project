@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GROUP 10</title>
+    <style>
+      body {
+        font-family: monospace;
+        background-color: #f0f4f8;
+        padding: 30px;
+        color: #2d2d2d;
+      }
+      h1 {
+        color: #004d99;
+        border-bottom: 2px solid #004d99;
+      }
+      h2 {
+        color: #006699;
+        margin-top: 40px;
+      }
+      pre {
+        background-color: #ffffff;
+        border: 1px solid #ccc;
+        padding: 15px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pseudocode - Multithreaded URL Processor - GROUP 10</h1>
+
+    <h2>1. Process the URL from reading from the file</h2>
+    <pre>
+Function process_url_list_from_file(filename, num_threads, chunk_size):
+
+    Open the file with the given filename for reading
+
+    If the file cannot be opened:
+        Show error message "Failed to open URL list file"
+        Stop the program
+
+    For each line in the file:
+        Remove newline characters from the end
+        If the line is empty:
+            Skip it
+        Else:
+            Call process_url(url, num_threads, chunk_size)
+
+    Close the file
+    </pre>
+
+    <h2>2. Downloading the URL's Content</h2>
+    <pre>
+Function download_url_content(url):
+
+    Create a variable to store downloaded data (called chunk)
+    Allocate a small amount of memory to start with
+    Set the size of data to 0
+
+    Initialize the CURL library
+
+    If CURL could not be initialized:
+        Return nothing
+
+    Set the CURL options:
+        - Set the target URL
+        - Set the function to handle downloaded data (WriteCallback)
+        - Set the place to store the downloaded data (chunk)
+
+    Run the CURL request to download the content
+
+    If the download fails:
+        Show an error message
+        Free the memory used for storing data
+        Clean up CURL
+        Return nothing
+
+    Clean up CURL
+
+    Return the downloaded content (stored in chunk)
+    </pre>
+
+    <h2>3. Storing Downloaded Data in Memory</h2>
+    <pre>
+Function WriteCallback(contents, size, nmemb, user_data):
+
+    Calculate real_size = size × nmemb
+    Get memory structure from user_data (mem)
+    Try resizing memory to fit new data
+
+    If resizing fails:
+        Return 0
+
+    Update memory with resized buffer
+    Copy contents into memory buffer
+    Increase size by real_size
+    Add null terminator
+
+    Return real_size
+    </pre>
+
+    <h2>4. Processing Text Using Multiple Threads</h2>
+    <pre>
+Function process_text_chunks_with_threads(text, num_threads, chunk_size):
+
+    Calculate the length of the text
+    Create an array of threads with size num_threads
+    Create an array of thread data structures with size num_threads
+    Calculate the number of chunks (text length / chunk_size)
+
+    For i = 0 to (min(num_threads, num_chunks) - 1):
+        Set the start and end positions of each chunk for the thread
+        Assign text, start, and end to the thread data structure
+        Create a new thread to process the chunk using process_chunk function
+
+    For i = 0 to (min(num_threads, num_chunks) - 1):
+        Wait for each thread to finish (pthread_join)
+
+End Function
+    </pre>
+
+    <h2>5. Processing Text Chunks and Counting Word Frequencies</h2>
+    <pre>
+Function process_chunk(arg):
+
+    Cast the argument (arg) to ThreadContent data structure
+    Initialize an empty word array and two counters (i and j)
+    Set i to start position and j to 0 (word index)
+
+    While i <= end position:
+        If the character is valid (using is_valid_char function):
+            Convert it to lowercase and store it in the word array
+        Else if a word has been collected (j > 0):
+            Add null terminator to the word
+            Lock the word frequency mutex to safely update the word count
+            Search through the word frequency list:
+                If the word is found, increment its count
+                If the word is not found, add it to the list and set count to 1
+            Unlock the mutex
+            Reset the word counter (j = 0)
+        Increment i (move to the next character)
+
+End Function
+    </pre>
+
+    <h2>
+      6. Compare the Frequencies and than print the Top 10 Frequent Words
+      (Statistic 1)
+    </h2>
+    <pre>
+Function compare_freq(word_a, word_b):
+    Return the difference between frequency of word_b and word_a
+End Function
+
+Function print_top_10_frequent_words():
+    Sort word_frequency array in descending order using compare_freq
+    Print "Top 10 Most Frequent Words in the URL:"
+    For i from 0 to 9 (or until the word_count):
+        Print word_frequency[i].word and its frequency count
+End Function
+    </pre>
+
+    <h2>7. No of Unique Words in the URL (Statistic 2)</h2>
+    <pre>
+<h3>Step 1: Convert a word to lowercase</h3>Function to_lowercase(word):
+    While word is not empty:
+        Convert current character to lowercase
+        Move to the next character
+    End While
+End Function
+
+<h3>Step 2: Check if a character is valid (alphanumeric)</h3>Function is_valid_char(character):
+    If character is alphanumeric (letters or digits):
+        Return True
+    Else:
+        Return False
+    End If
+End Function
+
+<h3>Step 3: Clean the word by removing non-alphanumeric characters and converting it to lowercase</h3>Function clean_word(word):
+    Initialize two pointers: i = 0, j = 0
+    While word[i] is not empty:
+        If word[i] is valid (is_valid_char(word[i])):
+            Copy word[i] to word[j] and increment j
+        Increment i
+    End While
+    Null-terminate the word (word[j] = '\0')
+End Function
+
+<h3>Step 4: Count unique words in the given text</h3>Function count_unique_words(text):
+    Copy the input text into a new string
+    Split the text into words using space, tab, and newline as separators
+    Initialize word count = 0
+
+    For each word in the list:
+        Clean the word (remove invalid characters and convert to lowercase)
+
+        If word is not already in word_frequency:
+            Add the word to word_frequency with count = 1
+            Increment word count
+
+    End For
+
+    Free the copied string
+    Return the word count (number of unique words)
+End Function
+    </pre>
+
+    <h2>8. Counting Sentences in the URL's (Statistic 3)</h2>
+    <pre>
+Function count_sentences(text):
+    Initialize sentence count = 0
+    
+    // Step 1: Loop through each character in the text
+    While there are characters in the text:
+        // Step 2: Check if the character is a sentence-ending mark
+        If the character is '.' or '!' or '?':
+            Increment sentence count
+        
+        Move to the next character
+    End While
+
+    Return sentence count
+End Function
+    </pre>
+
+    <h2>9. Processing URL</h2>
+    <pre>
+Function process_url(url, num_threads, chunk_size):
+    Print "Processing URL: [url]"
+
+    // Step 1: Download the content of the URL
+    content = download_url_content(url)
+    
+    // Step 2: If content is not available, print an error
+    If content is not available:
+        Print "Failed to download content."
+        Return
+
+    // Step 3: Count sentences in the content
+    sentence_count = count_sentences(content)
+    
+    // Step 4: Count unique words in the content
+    unique_word_count = count_unique_words(content)
+    
+    // Step 5: Process the text in chunks using threads
+    process_text_chunks_with_threads(content, num_threads, chunk_size)
+
+    // Step 6: Print the statistics
+    Print "Sentence Count     : [sentence_count]"
+    Print "Unique Word Count  : [unique_word_count]"
+    Print the top 10 most frequent words
+
+    Free the memory for content
+    Reset word count
+
+End Function
+    </pre>
+  </body>
+</html>
